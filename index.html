@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="HTML semântico explicado para content designers: as tags que você escolhe são nomenclatura, não decoração." />
+  <title>HTML Semântico — Para Quem Pensa em Palavras</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,500;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --paper:      #f5f0e8;
+      --paper-2:    #ede7d9;
+      --paper-3:    #e3dccc;
+      --ink:        #1a1714;
+      --ink-2:      #3d3830;
+      --ink-3:      #7a7268;
+      --ink-4:      #b0a898;
+      --accent:     #c84b2f;
+      --accent-dim: rgba(200,75,47,.08);
+      --accent-mid: rgba(200,75,47,.18);
+      --teal:       #2a6b6b;
+      --teal-dim:   rgba(42,107,107,.08);
+      --teal-mid:   rgba(42,107,107,.18);
+      --mono-bg:    #16130f;
+      --mono-bad:   #ff7055;
+      --mono-good:  #5ecfb0;
+      --mono-attr:  #f5c97a;
+      --mono-val:   #7dc4e4;
+      --mono-cm:    #3e3830;
+      --mono-tx:    #9e968c;
+      --border:     rgba(26,23,20,.12);
+      --border-2:   rgba(26,23,20,.06);
+      --font-serif: 'Libre Baskerville', Georgia, serif;
+      --font-sans:  'Bricolage Grotesque', sans-serif;
+      --font-mono:  'DM Mono', monospace;
+      --ease:       cubic-bezier(0.16,1,0.3,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 16px;
+      background: var(--accent);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 999;
+    }
+    .skip-link:focus { top: 12px; }
+
+    /* LAYOUT */
+    .container       { width: 100%; max-width: 1040px; margin-inline: auto; padding-inline: clamp(20px,6vw,60px); }
+    .container--narrow { max-width: 680px; margin-inline: auto; padding-inline: clamp(20px,6vw,60px); }
+
+    /* MASTHEAD */
+    .masthead {
+      border-bottom: 3px double var(--border);
+      padding: 20px 0 16px;
+      text-align: center;
+    }
+    .masthead-eyebrow {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    /* HERO */
+    .hero {
+      padding-block: clamp(60px,10vw,120px) clamp(40px,6vw,70px);
+      text-align: center;
+    }
+    .hero::after {
+      content: '';
+      display: block;
+      width: 48px;
+      height: 3px;
+      background: var(--accent);
+      margin: clamp(40px,6vw,70px) auto 0;
+    }
+    .hero-kicker {
+      font-family: var(--font-sans);
+      font-size: clamp(11px,2vw,13px);
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.8rem,7vw,5.5rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -.02em;
+      max-width: 14ch;
+      margin-inline: auto;
+      margin-bottom: 28px;
+    }
+    .hero h1 em { font-style: italic; color: var(--accent); }
+    .hero-deck {
+      font-family: var(--font-serif);
+      font-size: clamp(1.05rem,2.5vw,1.2rem);
+      color: var(--ink-2);
+      line-height: 1.75;
+      max-width: 52ch;
+      margin-inline: auto;
+      margin-bottom: 32px;
+    }
+    .byline { font-family: var(--font-sans); font-size: 12px; color: var(--ink-4); letter-spacing: .06em; }
+
+    /* SECTIONS */
+    .prose-section { padding-block: clamp(48px,7vw,80px); border-bottom: 1px solid var(--border); }
+    .prose-section:last-of-type { border-bottom: none; }
+
+    .section-number { font-family: var(--font-mono); font-size: 11px; color: var(--ink-4); letter-spacing: .1em; margin-bottom: 6px; }
+    .section-title  {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem,4vw,2.2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+    .section-title em { color: var(--accent); font-style: italic; }
+
+    .prose p {
+      font-size: clamp(1rem,2vw,1.06rem);
+      line-height: 1.8;
+      color: var(--ink-2);
+      margin-bottom: 18px;
+      max-width: 68ch;
+    }
+    .prose p:last-child { margin-bottom: 0; }
+
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: .85em;
+      background: var(--paper-3);
+      color: var(--ink-2);
+      padding: 1px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* PULLQUOTE */
+    .pullquote { margin-block: clamp(32px,5vw,56px); padding: 0 0 0 24px; border-left: 3px solid var(--accent); }
+    .pullquote p {
+      font-family: var(--font-serif);
+      font-size: clamp(1.15rem,3vw,1.45rem);
+      font-style: italic;
+      line-height: 1.6;
+      color: var(--ink);
+      max-width: 52ch;
+    }
+
+    /* ANALOGY TABLE */
+    .table-wrap { overflow-x: auto; margin-block: clamp(28px,4vw,44px); }
+    .analogy-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .analogy-table thead th {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--ink);
+      text-align: left;
+      white-space: nowrap;
+    }
+    .analogy-table thead th:not(:first-child) { border-left: 1px solid var(--border); }
+    .analogy-table tbody tr { border-bottom: 1px solid var(--border); }
+    .analogy-table tbody tr:last-child { border-bottom: none; }
+    .analogy-table tbody td { padding: 13px 16px; vertical-align: top; line-height: 1.6; color: var(--ink-2); }
+    .analogy-table tbody td:not(:first-child) { border-left: 1px solid var(--border-2); }
+    .analogy-table .td-cd  { font-style: italic; color: var(--ink); }
+    .analogy-table .td-tag { font-family: var(--font-mono); font-size: 13px; color: var(--teal); font-weight: 500; }
+    .analogy-table .td-why { font-size: 13px; color: var(--ink-3); }
+
+    /* CODE COMPARE */
+    .code-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-block: clamp(32px,5vw,52px); }
+    @media (max-width:680px) { .code-compare { grid-template-columns: 1fr; } }
+
+    .code-panel { border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .code-panel-head {
+      display: flex; align-items: center; gap: 10px;
+      padding: 13px 18px;
+      background: var(--paper-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .code-panel.bad  .dot { background: var(--mono-bad); }
+    .code-panel.good .dot { background: var(--mono-good); }
+    .code-panel-label {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .code-panel.bad  .code-panel-label { color: var(--accent); }
+    .code-panel.good .code-panel-label { color: var(--teal); }
+    .code-panel-badge { margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: var(--ink-4); }
+    .code-scroll { overflow-x: auto; background: var(--mono-bg); }
+    .code-block { padding: 22px; font-family: var(--font-mono); font-size: 12px; line-height: 1.9; min-width: 280px; }
+    .code-panel.bad  .t { color: var(--mono-bad); }
+    .code-panel.good .t { color: var(--mono-good); }
+    .at { color: var(--mono-attr); }
+    .vl { color: var(--mono-val); }
+    .cm { color: var(--mono-cm); font-style: italic; }
+    .tx { color: var(--mono-tx); }
+
+    /* CALLOUT */
+    .callout {
+      background: var(--paper-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: clamp(20px,3vw,32px);
+      margin-block: clamp(28px,4vw,44px);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+      align-items: start;
+      position: relative;
+    }
+    .callout::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: var(--accent);
+      border-radius: 10px 0 0 10px;
+    }
+    .callout-icon { font-size: 1.3rem; padding-top: 2px; }
+    .callout-title {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .callout p { font-size: 14px; color: var(--ink-2); line-height: 1.75; max-width: none; margin-bottom: 0; }
+    @media (max-width:480px) { .callout { grid-template-columns: 1fr; } .callout-icon { display: none; } }
+
+    /* HIGHLIGHT BAR */
+    .highlight-bar {
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 10px;
+      padding: clamp(20px,3vw,30px) clamp(24px,4vw,40px);
+      margin-block: clamp(28px,4vw,44px);
+    }
+    .highlight-bar p {
+      font-family: var(--font-serif);
+      font-size: clamp(1rem,2.5vw,1.2rem);
+      font-style: italic;
+      color: var(--paper);
+      max-width: 60ch;
+      line-height: 1.65;
+      margin: 0;
+    }
+    .highlight-bar p strong { color: #f5c97a; font-style: normal; }
+
+    /* SR COMPARE */
+    .sr-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-block: clamp(28px,4vw,44px); }
+    @media (max-width:620px) { .sr-compare { grid-template-columns: 1fr; } }
+
+    .sr-box { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .sr-box-head {
+      padding: 13px 18px; border-bottom: 1px solid var(--border);
+      font-family: var(--font-sans); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .sr-box.bad  .sr-box-head { background: var(--accent-dim); color: var(--accent); }
+    .sr-box.good .sr-box-head { background: var(--teal-dim);   color: var(--teal); }
+    .sr-body { padding: 18px 18px 14px; background: var(--paper-2); }
+    .sr-item { display: flex; align-items: baseline; gap: 10px; padding: 4px 0; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); }
+    .sr-role { font-size: 9.5px; font-weight: 500; padding: 2px 8px; border-radius: 3px; flex-shrink: 0; min-width: 76px; text-align: center; }
+    .sr-box.bad  .sr-role { background: var(--accent-dim); color: var(--accent); }
+    .sr-box.good .sr-role { background: var(--teal-dim);   color: var(--teal); }
+    .sr-word { color: var(--ink); }
+    .sr-note { margin-top: 14px; padding: 10px 14px; border-radius: 6px; font-family: var(--font-sans); font-size: 12px; line-height: 1.65; }
+    .sr-box.bad  .sr-note { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(200,75,47,.15); }
+    .sr-box.good .sr-note { background: var(--teal-dim);   color: var(--teal);   border: 1px solid rgba(42,107,107,.15); }
+
+    /* CHEAT GRID */
+    .cheat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px,1fr)); gap: 12px; margin-block: clamp(28px,4vw,44px); }
+    .cheat-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      transition: border-color 140ms, background 140ms;
+    }
+    .cheat-card:hover { border-color: rgba(42,107,107,.4); background: var(--paper-2); }
+    .cheat-tag  { font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--teal); margin-bottom: 6px; }
+    .cheat-use  { font-family: var(--font-sans); font-size: 13px; color: var(--ink-2); line-height: 1.55; margin-bottom: 8px; }
+    .cheat-cd   { font-family: var(--font-serif); font-size: 12px; font-style: italic; color: var(--ink-3); }
+
+    /* QUIZ */
+    .quiz-wrap {
+      background: var(--paper-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: clamp(24px,4vw,40px);
+      margin-block: clamp(28px,4vw,44px);
+    }
+    .quiz-progress { font-family: var(--font-mono); font-size: 11px; color: var(--ink-4); margin-bottom: 16px; }
+    .quiz-q { font-family: var(--font-serif); font-size: clamp(1rem,2.5vw,1.15rem); line-height: 1.65; margin-bottom: 20px; color: var(--ink); }
+    .quiz-q code { font-family: var(--font-mono); font-size: .85em; background: var(--paper-3); padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); color: var(--ink-2); }
+    .quiz-options { display: grid; gap: 10px; margin-bottom: 4px; }
+    .quiz-btn {
+      width: 100%; padding: 12px 18px;
+      background: var(--paper); border: 1px solid var(--border); border-radius: 10px;
+      color: var(--ink); font-family: var(--font-serif); font-size: 14px; text-align: left;
+      cursor: pointer; transition: border-color 120ms, background 120ms;
+    }
+    .quiz-btn code { font-family: var(--font-mono); font-size: 12px; background: var(--paper-3); padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); color: var(--ink-2); }
+    .quiz-btn:hover:not(:disabled) { border-color: var(--teal); background: var(--teal-dim); }
+    .quiz-btn.correct { border-color: var(--teal);   background: var(--teal-dim);   color: var(--teal); }
+    .quiz-btn.wrong   { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+    .quiz-btn:disabled { cursor: not-allowed; }
+    .quiz-feedback { margin-top: 16px; padding: 14px 18px; border-radius: 8px; font-family: var(--font-sans); font-size: 13.5px; line-height: 1.7; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--teal-dim);   color: var(--teal);   border: 1px solid rgba(42,107,107,.2); }
+    .quiz-feedback.no { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(200,75,47,.2); }
+    .quiz-next-btn {
+      display: none; margin-top: 16px;
+      padding: 10px 24px; background: var(--ink); border: none; border-radius: 100px;
+      color: var(--paper); font-family: var(--font-sans); font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: background 120ms;
+    }
+    .quiz-next-btn:hover { background: var(--ink-2); }
+    .quiz-next-btn.show { display: inline-block; }
+    .quiz-result { display: none; text-align: center; }
+    .quiz-result.show { display: block; }
+    .quiz-result-score { font-family: var(--font-serif); font-size: 3.5rem; font-weight: 700; color: var(--accent); line-height: 1; margin-bottom: 8px; }
+    .quiz-result-msg { font-family: var(--font-serif); font-size: 1.1rem; font-style: italic; color: var(--ink-2); margin-bottom: 20px; line-height: 1.6; }
+
+    /* DIVIDER */
+    .divider { text-align: center; color: var(--ink-4); font-family: var(--font-serif); font-size: 1.2rem; letter-spacing: .3em; padding-block: 8px; }
+
+    /* FOOTER */
+    footer { border-top: 3px double var(--border); padding-block: 36px; text-align: center; }
+    footer p { font-family: var(--font-sans); font-size: 12px; color: var(--ink-4); letter-spacing: .04em; }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* FADE IN */
+    @media (prefers-reduced-motion: no-preference) {
+      .fade-in { opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+      .fade-in.visible { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="masthead" role="banner">
+    <p class="masthead-eyebrow">Para quem pensa em palavras — e está aprendendo a escrever em código</p>
+  </div>
+
+  <main id="conteudo">
+
+    <!-- HERO -->
+    <header>
+      <div class="container--narrow">
+        <section class="hero fade-in">
+          <p class="hero-kicker">Guia de HTML semântico</p>
+          <h1>As tags que você escolhe são <em>nomenclatura,</em> não decoração</h1>
+          <p class="hero-deck">
+            Como content designer, você já sabe que palavras têm peso — que "cancelar assinatura"
+            e "encerrar conta" comunicam coisas diferentes, mesmo que o resultado seja o mesmo.
+            HTML semântico funciona exatamente assim.
+          </p>
+          <p class="byline">Um guia para content designers virando dev &nbsp;·&nbsp; PT-BR</p>
+        </section>
+      </div>
+    </header>
+
+    <div class="divider" aria-hidden="true">· · ·</div>
+
+    <!-- 01 A ANALOGIA -->
+    <section class="prose-section fade-in" aria-labelledby="s1">
+      <div class="container--narrow">
+        <p class="section-number">01</p>
+        <h2 class="section-title" id="s1">Você já faz isso.<br/>Só não chamava de <em>semântica.</em></h2>
+        <div class="prose">
+          <p>
+            Quando você define que uma frase é um <strong>título</strong> e não um parágrafo,
+            você está dizendo algo sobre a <em>função</em> daquele texto — não só sobre como ele vai aparecer.
+            Títulos existem pra organizar, criar hierarquia, dizer ao leitor "aqui começa uma coisa nova."
+          </p>
+          <p>
+            HTML semântico faz exatamente a mesma coisa — mas pra máquinas.
+            Quando você escreve <span class="inline-code">&lt;nav&gt;</span> em vez de
+            <span class="inline-code">&lt;div class="nav"&gt;</span>, você não está só
+            aplicando um estilo: você está <strong>nomeando</strong> aquele bloco de conteúdo.
+            Está dizendo ao browser, ao leitor de tela e ao Google:
+            <em>"isso aqui é uma navegação."</em>
+          </p>
+        </div>
+
+        <blockquote class="pullquote">
+          <p>Div soup é HTML que parece organizado mas não diz nada. Como um texto todo em negrito — onde tudo tem ênfase, nada tem.</p>
+        </blockquote>
+
+        <div class="prose">
+          <p>
+            O problema com <span class="inline-code">&lt;div&gt;</span> em tudo —
+            o que chamamos de <strong>div soup</strong> — é que o código fica legível pra você,
+            mas ininteligível pra qualquer tecnologia que depende de estrutura:
+            leitores de tela, motores de busca, parsers de IA.
+            É como entregar um texto sem pontuação. Alguém consegue ler,
+            mas com esforço. E às vezes não consegue de jeito nenhum.
+          </p>
+
+          <p>
+            <em>Uma nota sobre terminologia:</em> "tag soup" existe como termo técnico,
+            mas descreve HTML <em>inválido</em> — tags sem fechar, aninhamento quebrado.
+            O que mostramos aqui é diferente: código válido, que funciona no browser,
+            mas sem nenhum significado semântico. Por isso o nome mais preciso é
+            <strong>div soup</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 TABELA DE ANALOGIAS -->
+    <section class="prose-section fade-in" aria-labelledby="s2">
+      <div class="container">
+        <p class="section-number">02</p>
+        <h2 class="section-title" id="s2">O vocabulário que<br/>você já conhece</h2>
+        <div class="prose">
+          <p>
+            Cada tag HTML semântica tem um equivalente no pensamento de content design.
+            Você provavelmente já usa esses conceitos — só nunca os chamou de
+            <span class="inline-code">&lt;article&gt;</span>.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="analogy-table" aria-label="Analogias entre conceitos de content design e tags HTML">
+            <thead>
+              <tr>
+                <th scope="col">No content design você diz…</th>
+                <th scope="col">Em HTML você escreve</th>
+                <th scope="col">O que isso comunica pra máquina</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="td-cd">"Isso é o cabeçalho da página"</td><td class="td-tag">&lt;header&gt;</td><td class="td-why">Marco de topo — leitor de tela anuncia como "banner"</td></tr>
+              <tr><td class="td-cd">"Esse é o menu de navegação"</td><td class="td-tag">&lt;nav&gt;</td><td class="td-why">Bloco de links navegáveis — usuários de teclado podem pular direto</td></tr>
+              <tr><td class="td-cd">"Aqui começa o conteúdo principal"</td><td class="td-tag">&lt;main&gt;</td><td class="td-why">Ponto de entrada — "pular para conteúdo" vai pra cá</td></tr>
+              <tr><td class="td-cd">"Esse é um post / card / notícia"</td><td class="td-tag">&lt;article&gt;</td><td class="td-why">Conteúdo autossuficiente — faz sentido fora da página</td></tr>
+              <tr><td class="td-cd">"Essa é a seção de benefícios"</td><td class="td-tag">&lt;section&gt;</td><td class="td-why">Agrupa conteúdo com um tema em comum</td></tr>
+              <tr><td class="td-cd">"Barra lateral com info complementar"</td><td class="td-tag">&lt;aside&gt;</td><td class="td-why">Conteúdo relacionado mas não essencial ao fluxo principal</td></tr>
+              <tr><td class="td-cd">"Rodapé com links e informações legais"</td><td class="td-tag">&lt;footer&gt;</td><td class="td-why">Marco de fechamento — anunciado como "informações de conteúdo"</td></tr>
+              <tr><td class="td-cd">"Título principal" / "Subtítulo"</td><td class="td-tag">&lt;h1&gt; → &lt;h6&gt;</td><td class="td-why">Hierarquia de headings — usuários de leitor de tela navegam só pelos títulos</td></tr>
+              <tr><td class="td-cd">"Isso é a legenda da imagem"</td><td class="td-tag">&lt;figcaption&gt;</td><td class="td-why">Texto programaticamente associado à imagem acima</td></tr>
+              <tr><td class="td-cd">"Isso é botão de ação / isso é um link"</td><td class="td-tag">&lt;button&gt; vs &lt;a&gt;</td><td class="td-why">Intenção diferente: ação vs. navegação — teclado e leitor entendem a diferença</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 COMPARAÇÃO DE CÓDIGO -->
+    <section class="prose-section fade-in" aria-labelledby="s3">
+      <div class="container">
+        <p class="section-number">03</p>
+        <h2 class="section-title" id="s3">Na prática: o mesmo conteúdo,<br/><em>duas intenções</em></h2>
+        <div class="prose">
+          <p>
+            Os dois blocos abaixo produzem <strong>exatamente o mesmo resultado visual</strong>
+            no browser. A diferença está no que eles comunicam pra quem não consegue ver a tela.
+          </p>
+        </div>
+
+        <div class="code-compare">
+          <article class="code-panel bad" aria-labelledby="panel-bad">
+            <header class="code-panel-head">
+              <span class="dot" aria-hidden="true"></span>
+              <span class="code-panel-label" id="panel-bad">Div soup</span>
+              <span class="code-panel-badge" aria-label="Evitar">❌ evitar</span>
+            </header>
+            <div class="code-scroll">
+              <pre class="code-block" aria-label="Div soup: tudo são divs sem significado"><span class="cm">&lt;!-- tudo é div. o browser renderiza, mas não entende. --&gt;</span>
+<span class="t">&lt;div</span> <span class="at">class</span>=<span class="vl">"header"</span><span class="t">&gt;</span>
+  <span class="t">&lt;div</span> <span class="at">class</span>=<span class="vl">"logo"</span><span class="t">&gt;</span><span class="tx">Meu Blog</span><span class="t">&lt;/div&gt;</span>
+  <span class="t">&lt;div</span> <span class="at">class</span>=<span class="vl">"nav"</span><span class="t">&gt;</span>
+    <span class="t">&lt;div&gt;</span><span class="tx">Início</span><span class="t">&lt;/div&gt;</span>
+    <span class="t">&lt;div&gt;</span><span class="tx">Sobre</span><span class="t">&lt;/div&gt;</span>
+  <span class="t">&lt;/div&gt;</span>
+<span class="t">&lt;/div&gt;</span>
+
+<span class="t">&lt;div</span> <span class="at">class</span>=<span class="vl">"main"</span><span class="t">&gt;</span>
+  <span class="t">&lt;div</span> <span class="at">class</span>=<span class="vl">"titulo"</span><span class="t">&gt;</span><span class="tx">Olá, Mundo</span><span class="t">&lt;/div&gt;</span>
+  <span class="t">&lt;div</span> <span class="at">class</span>=<span class="vl">"texto"</span><span class="t">&gt;</span><span class="tx">Lorem ipsum...</span><span class="t">&lt;/div&gt;</span>
+  <span class="t">&lt;div</span> <span class="at">class</span>=<span class="vl">"lateral"</span><span class="t">&gt;</span>
+    <span class="t">&lt;div&gt;</span><span class="tx">Posts relacionados</span><span class="t">&lt;/div&gt;</span>
+  <span class="t">&lt;/div&gt;</span>
+<span class="t">&lt;/div&gt;</span>
+
+<span class="t">&lt;div</span> <span class="at">class</span>=<span class="vl">"footer"</span><span class="t">&gt;</span>
+  <span class="t">&lt;span&gt;</span><span class="tx">© 2025</span><span class="t">&lt;/span&gt;</span>
+<span class="t">&lt;/div&gt;</span></pre>
+            </div>
+          </article>
+
+          <article class="code-panel good" aria-labelledby="panel-good">
+            <header class="code-panel-head">
+              <span class="dot" aria-hidden="true"></span>
+              <span class="code-panel-label" id="panel-good">HTML semântico</span>
+              <span class="code-panel-badge" aria-label="Recomendado">✓ ideal</span>
+            </header>
+            <div class="code-scroll">
+              <pre class="code-block" aria-label="HTML semântico: cada tag comunica a função do conteúdo"><span class="cm">&lt;!-- cada tag nomeia a função do conteúdo --&gt;</span>
+<span class="t">&lt;header&gt;</span>
+  <span class="t">&lt;h1&gt;</span><span class="tx">Meu Blog</span><span class="t">&lt;/h1&gt;</span>
+  <span class="t">&lt;nav</span> <span class="at">aria-label</span>=<span class="vl">"Principal"</span><span class="t">&gt;</span>
+    <span class="t">&lt;a</span> <span class="at">href</span>=<span class="vl">"/"</span><span class="t">&gt;</span><span class="tx">Início</span><span class="t">&lt;/a&gt;</span>
+    <span class="t">&lt;a</span> <span class="at">href</span>=<span class="vl">"/sobre"</span><span class="t">&gt;</span><span class="tx">Sobre</span><span class="t">&lt;/a&gt;</span>
+  <span class="t">&lt;/nav&gt;</span>
+<span class="t">&lt;/header&gt;</span>
+
+<span class="t">&lt;main&gt;</span>
+  <span class="t">&lt;article&gt;</span>
+    <span class="t">&lt;h2&gt;</span><span class="tx">Olá, Mundo</span><span class="t">&lt;/h2&gt;</span>
+    <span class="t">&lt;p&gt;</span><span class="tx">Lorem ipsum...</span><span class="t">&lt;/p&gt;</span>
+  <span class="t">&lt;/article&gt;</span>
+  <span class="t">&lt;aside&gt;</span>
+    <span class="t">&lt;h3&gt;</span><span class="tx">Posts relacionados</span><span class="t">&lt;/h3&gt;</span>
+  <span class="t">&lt;/aside&gt;</span>
+<span class="t">&lt;/main&gt;</span>
+
+<span class="t">&lt;footer&gt;</span>
+  <span class="t">&lt;small&gt;</span><span class="tx">© 2025</span><span class="t">&lt;/small&gt;</span>
+<span class="t">&lt;/footer&gt;</span></pre>
+            </div>
+          </article>
+        </div>
+
+        <div class="highlight-bar">
+          <p>Os dois renderizam <strong>igual na tela.</strong> A diferença é invisível pra quem enxerga — e fundamental pra quem depende de tecnologia assistiva.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 LEITOR DE TELA -->
+    <section class="prose-section fade-in" aria-labelledby="s4">
+      <div class="container">
+        <p class="section-number">04</p>
+        <h2 class="section-title" id="s4">O que um leitor de tela <em>escuta</em></h2>
+        <div class="prose">
+          <p>
+            Leitor de tela é um software que lê a página em voz alta pra pessoas cegas
+            ou com baixa visão. Ele não vê o layout — ele <em>lê a estrutura</em>.
+            E a estrutura que ele lê é o HTML.
+          </p>
+          <p>
+            Pensa assim: é como alguém lendo seu documento em voz alta sem poder ver a tela.
+            Se tudo for marcado como "grupo sem nome", ele não sabe onde está a navegação,
+            onde começa o conteúdo, o que é um botão.
+          </p>
+        </div>
+
+        <div class="sr-compare">
+          <div class="sr-box bad">
+            <div class="sr-box-head">❌ div soup — o que o leitor ouve</div>
+            <div class="sr-body">
+              <div class="sr-item"><span class="sr-role">grupo</span><span class="sr-word">"Meu Blog"</span></div>
+              <div class="sr-item"><span class="sr-role">grupo</span><span class="sr-word">"Início"</span></div>
+              <div class="sr-item"><span class="sr-role">grupo</span><span class="sr-word">"Sobre"</span></div>
+              <div class="sr-item"><span class="sr-role">grupo</span><span class="sr-word">"Olá, Mundo"</span></div>
+              <div class="sr-item"><span class="sr-role">grupo</span><span class="sr-word">"Lorem ipsum..."</span></div>
+              <div class="sr-item"><span class="sr-role">grupo</span><span class="sr-word">"Posts relacionados"</span></div>
+              <div class="sr-item"><span class="sr-role">grupo</span><span class="sr-word">"© 2025"</span></div>
+              <div class="sr-note" role="note">⚠ Sem marcos. O usuário não sabe onde está. Não consegue pular pro conteúdo nem navegar pelos títulos.</div>
+            </div>
+          </div>
+
+          <div class="sr-box good">
+            <div class="sr-box-head">✓ HTML semântico — o que o leitor ouve</div>
+            <div class="sr-body">
+              <div class="sr-item"><span class="sr-role">banner</span><span class="sr-word">início do cabeçalho</span></div>
+              <div class="sr-item"><span class="sr-role">título 1</span><span class="sr-word">"Meu Blog"</span></div>
+              <div class="sr-item"><span class="sr-role">navegação</span><span class="sr-word">"Principal"</span></div>
+              <div class="sr-item"><span class="sr-role">link</span><span class="sr-word">"Início"</span></div>
+              <div class="sr-item"><span class="sr-role">link</span><span class="sr-word">"Sobre"</span></div>
+              <div class="sr-item"><span class="sr-role">principal</span><span class="sr-word">conteúdo</span></div>
+              <div class="sr-item"><span class="sr-role">artigo</span><span class="sr-word">início</span></div>
+              <div class="sr-item"><span class="sr-role">título 2</span><span class="sr-word">"Olá, Mundo"</span></div>
+              <div class="sr-item"><span class="sr-role">aside</span><span class="sr-word">"Posts relacionados"</span></div>
+              <div class="sr-item"><span class="sr-role">rodapé</span><span class="sr-word">"© 2025"</span></div>
+              <div class="sr-note" role="note">✓ Marcos completos. O usuário navega por títulos, pula pro conteúdo, sabe onde está a qualquer momento.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="prose">
+          <p>
+            Um detalhe que content designers pegam rápido: a hierarquia de headings
+            (<span class="inline-code">&lt;h1&gt;</span>, <span class="inline-code">&lt;h2&gt;</span>,
+            <span class="inline-code">&lt;h3&gt;</span>…) é exatamente como você pensa em estrutura
+            de documento. Muitos usuários de leitor de tela <strong>navegam a página inteira
+            só pelos títulos</strong> — como quem passa o olho num texto pra decidir se vai ler.
+            Se os títulos não fizerem sentido em sequência, a experiência quebra.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 QUIZ -->
+    <section class="prose-section fade-in" aria-labelledby="s5">
+      <div class="container--narrow">
+        <p class="section-number">05</p>
+        <h2 class="section-title" id="s5">Três situações.<br/>Qual tag você usaria?</h2>
+        <div class="prose">
+          <p>As situações abaixo são do dia a dia de quem cria interfaces. Pensa em qual seria a escolha semântica certa.</p>
+        </div>
+        <div class="quiz-wrap" aria-label="Quiz interativo sobre HTML semântico">
+          <div id="quiz-container" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 CHEAT SHEET -->
+    <section class="prose-section fade-in" aria-labelledby="s6">
+      <div class="container">
+        <p class="section-number">06</p>
+        <h2 class="section-title" id="s6">Referência rápida:<br/><em>o vocabulário básico</em></h2>
+        <div class="prose">
+          <p>Estas são as tags semânticas que você vai usar o tempo todo. Em cada uma, tem o contexto de content design que conecta com algo que você já conhece.</p>
+        </div>
+        <div class="cheat-grid">
+          <div class="cheat-card"><div class="cheat-tag">&lt;header&gt;</div><div class="cheat-use">Cabeçalho da página ou de uma seção</div><div class="cheat-cd">"Aqui começa o topo"</div></div>
+          <div class="cheat-card"><div class="cheat-tag">&lt;nav&gt;</div><div class="cheat-use">Grupo de links de navegação</div><div class="cheat-cd">"Esse é o menu de navegação"</div></div>
+          <div class="cheat-card"><div class="cheat-tag">&lt;main&gt;</div><div class="cheat-use">Conteúdo principal — só um por página</div><div class="cheat-cd">"Aqui começa o que importa"</div></div>
+          <div class="cheat-card"><div class="cheat-tag">&lt;article&gt;</div><div class="cheat-use">Conteúdo autossuficiente: post, card, notícia</div><div class="cheat-cd">"Esse conteúdo faz sentido sozinho"</div></div>
+          <div class="cheat-card"><div class="cheat-tag">&lt;section&gt;</div><div class="cheat-use">Agrupa conteúdo com tema em comum</div><div class="cheat-cd">"Essa seção é sobre benefícios"</div></div>
+          <div class="cheat-card"><div class="cheat-tag">&lt;aside&gt;</div><div class="cheat-use">Conteúdo complementar, não essencial</div><div class="cheat-cd">"Barra lateral, dica, nota"</div></div>
+          <div class="cheat-card"><div class="cheat-tag">&lt;footer&gt;</div><div class="cheat-use">Rodapé da página ou seção</div><div class="cheat-cd">"Aqui fecha a página"</div></div>
+          <div class="cheat-card"><div class="cheat-tag">&lt;h1&gt; – &lt;h6&gt;</div><div class="cheat-use">Hierarquia de títulos — não pule níveis</div><div class="cheat-cd">"Título, subtítulo, sub-subtítulo…"</div></div>
+          <div class="cheat-card"><div class="cheat-tag">&lt;button&gt;</div><div class="cheat-use">Ação — nunca use div pra botão</div><div class="cheat-cd">"Isso dispara algo, não navega"</div></div>
+          <div class="cheat-card"><div class="cheat-tag">&lt;a&gt;</div><div class="cheat-use">Link — navega pra outro lugar</div><div class="cheat-cd">"Isso leva o usuário pra outro lugar"</div></div>
+          <div class="cheat-card"><div class="cheat-tag">&lt;figure&gt;</div><div class="cheat-use">Imagem ou gráfico com legenda</div><div class="cheat-cd">"Imagem + contexto que a explica"</div></div>
+          <div class="cheat-card"><div class="cheat-tag">&lt;time&gt;</div><div class="cheat-use">Data ou hora — legível por máquina</div><div class="cheat-cd">"Timestamp que robôs entendem"</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 POR QUE CD -->
+    <section class="prose-section fade-in" aria-labelledby="s7">
+      <div class="container--narrow">
+        <p class="section-number">07</p>
+        <h2 class="section-title" id="s7">Por que isso é <em>especialmente</em><br/>relevante pra content designers</h2>
+        <div class="prose">
+          <p>
+            Content designers pensam em como o conteúdo vai ser <em>recebido</em> — não só visto.
+            Isso inclui pessoas que navegam com teclado, que usam leitor de tela,
+            que acessam a página com conexão lenta e o CSS não carregou.
+            HTML semântico é uma extensão direta desse cuidado.
+          </p>
+          <p>
+            Tem mais: quando você trabalha na interseção entre escrita e interface,
+            entender semântica HTML te dá vocabulário pra conversar com devs
+            com muito mais precisão. A diferença entre dizer "coloca esse texto como título"
+            e "esse bloco deveria ser um <span class="inline-code">&lt;h2&gt;</span> dentro
+            de um <span class="inline-code">&lt;article&gt;</span>" é enorme —
+            a segunda instrução é inequívoca.
+          </p>
+        </div>
+
+        <blockquote class="pullquote">
+          <p>HTML semântico é uma extensão natural do seu trabalho como content designer. Você já define hierarquia, nomeia funções, pensa em como o conteúdo vai ser recebido. Agora você só está fazendo isso numa linguagem que máquinas também entendem.</p>
+        </blockquote>
+
+        <div class="prose">
+          <p>
+            E tem o argumento prático: HTML semântico não custa nada a mais.
+            O arquivo não fica maior, o browser não fica mais lento.
+            O que muda é a experiência de quem depende de tecnologia assistiva,
+            a qualidade do SEO, e a manutenibilidade do código.
+            Três ganhos, zero custo.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>
+        <a href="https://developer.mozilla.org/pt-BR/docs/Glossary/Semantics" target="_blank" rel="noopener noreferrer">MDN: Semântica HTML</a>
+        &nbsp;·&nbsp;
+        <a href="https://www.w3.org/WAI/WCAG22/quickref/" target="_blank" rel="noopener noreferrer">WCAG 2.2</a>
+        &nbsp;·&nbsp;
+        <a href="https://webaim.org/resources/contrastchecker/" target="_blank" rel="noopener noreferrer">WebAIM Contrast Checker</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    const perguntas = [
+      {
+        q: 'Você está escrevendo o texto de uma landing page. O bloco do topo tem o logo e o menu. Como content designer, você chamaria isso de "cabeçalho da página". Em HTML semântico, esse bloco deve ser:',
+        ops: ['<div class="cabecalho">', '<header>', '<section id="topo">', '<top>'],
+        c: 1,
+        ok: '✓ Exato. <header> é o equivalente HTML de "cabeçalho da página". O leitor de tela anuncia como "banner" — o usuário sabe imediatamente onde está.',
+        no: 'A resposta é <header>. Em HTML, o nome da tag comunica a função — igual ao que você faz ao nomear uma seção num documento. <div class="cabecalho"> funciona visualmente, mas não diz nada pra tecnologias assistivas.'
+      },
+      {
+        q: 'Você está documentando um componente: "esse card exibe uma notícia completa, com título, data e texto. Ele pode ser compartilhado ou exibido fora da página." Qual tag representa esse conteúdo?',
+        ops: ['<div class="card">', '<section>', '<article>', '<main>'],
+        c: 2,
+        ok: '✓ Certo! <article> é pra conteúdo autossuficiente que faz sentido fora da página. Post de blog, notícia, card de produto. Se pode ser "compartilhado sozinho", provavelmente é um <article>.',
+        no: 'A resposta é <article>. Ele indica conteúdo independente que faria sentido fora da página. <section> agrupa temas relacionados, mas não carrega esse significado de independência.'
+      },
+      {
+        q: 'Você tem um botão "Salvar alterações" que dispara uma ação na mesma página — não navega pra outro lugar. O dev colocou um <div class="btn-salvar"> com onclick. O que você deveria pedir pra corrigir?',
+        ops: ['Manter o div, só adicionar estilo de botão', 'Trocar por <a href="#">', 'Trocar por <span role="button">', 'Trocar por <button type="button">'],
+        c: 3,
+        ok: '✓ Perfeito. <button> já vem com foco por teclado, ativa com Enter e Espaço, e é anunciado como "botão" pelo leitor de tela — sem nenhum JS extra.',
+        no: 'A resposta é <button type="button">. Ele tem foco por teclado e semântica de botão de graça. <a> é pra navegar — usar link pra ação é um erro semântico (e de UX). <div> com onclick funciona visualmente, mas é inacessível por padrão.'
+      }
+    ];
+
+    let atual = 0, acertos = 0;
+
+    function renderPergunta() {
+      const q = perguntas[atual];
+      document.getElementById('quiz-container').innerHTML = `
+        <p class="quiz-progress">${atual + 1} de ${perguntas.length}</p>
+        <p class="quiz-q">${q.q}</p>
+        <div class="quiz-options" role="group" aria-label="Opções de resposta">
+          ${q.ops.map((op, i) => `<button class="quiz-btn" onclick="responder(${i})"><code>${op}</code></button>`).join('')}
+        </div>
+        <div class="quiz-feedback" id="qfb" role="alert" aria-live="assertive"></div>
+        <button class="quiz-next-btn" id="qnext" onclick="proxima()">
+          ${atual < perguntas.length - 1 ? 'Próxima →' : 'Ver resultado'}
+        </button>
+      `;
+    }
+
+    function responder(idx) {
+      const q = perguntas[atual];
+      const btns = document.querySelectorAll('.quiz-btn');
+      btns.forEach(b => b.disabled = true);
+      if (idx === q.c) { btns[idx].classList.add('correct'); document.getElementById('qfb').textContent = q.ok; document.getElementById('qfb').className = 'quiz-feedback ok show'; acertos++; }
+      else { btns[idx].classList.add('wrong'); btns[q.c].classList.add('correct'); document.getElementById('qfb').textContent = q.no; document.getElementById('qfb').className = 'quiz-feedback no show'; }
+      document.getElementById('qnext').classList.add('show');
+    }
+
+    function proxima() { atual++; atual < perguntas.length ? renderPergunta() : mostrarResultado(); }
+
+    function mostrarResultado() {
+      const msgs = [
+        'A teoria ficou mais clara agora? Volta na tabela de analogias — vai ajudar a fixar.',
+        'Você está no caminho. Mais uma lida e vai clicar tudo.',
+        'Quase lá! Você já tem uma boa base semântica.',
+        'Você pegou rápido — faz sentido, você já pensa em estrutura e nomenclatura.'
+      ];
+      document.getElementById('quiz-container').innerHTML = `
+        <div class="quiz-result show" aria-live="polite">
+          <div class="quiz-result-score">${acertos}/3</div>
+          <p class="quiz-result-msg">${msgs[acertos]}</p>
+          <button class="quiz-next-btn show" onclick="reiniciar()" style="display:inline-block;margin-top:16px">Tentar de novo</button>
+        </div>
+      `;
+    }
+
+    function reiniciar() { atual = 0; acertos = 0; renderPergunta(); }
+    renderPergunta();
+
+    // Fade-in on scroll
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+  </script>
+</body>
+</html>
